@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1018">
+  <title>CODEXIA — Crée. Enregistre. Partage.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--bg:#0b1018;--panel:#121a25;--panel2:#172231;--line:#273445;--text:#eef3fa;--muted:#91a0b4;--gold:#e8b84d;--red:#f06d6d}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
+    button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;font-weight:650}
+    .primary{background:var(--gold);color:#15191f}.secondary{background:#202c3b;color:var(--text);border:1px solid var(--line)}.danger{background:#3b2028;color:#ffb3b3}
+    header{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc((100% - 1120px)/2));gap:16px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:1px;font-size:20px}.brand-mark{display:grid;place-items:center;width:36px;height:36px;background:var(--gold);color:#111;border-radius:10px;font-weight:900}
+    .header-actions{display:flex;align-items:center;gap:8px}.user-label{color:var(--muted);font-size:13px}
+    main{max-width:1120px;margin:auto;padding:38px 20px 70px}.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:28px}
+    .eyebrow{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:2px}.hero h1{font-size:clamp(30px,5vw,48px);margin:10px 0}.hero p{color:var(--muted);margin:0;line-height:1.6}
+    .tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin-bottom:22px}.tab{background:transparent;color:var(--muted);border-radius:0;padding:13px 14px;border-bottom:2px solid transparent}.tab.active{color:var(--text);border-color:var(--gold)}
+    .toolbar{display:flex;gap:12px;align-items:center;margin-bottom:18px}.search{flex:1;min-width:0}.field{width:100%;background:#0e1520;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;outline:none}.field:focus{border-color:var(--gold)}.field::placeholder{color:#65758a}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}.card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.folder-icon{width:38px;height:38px;display:grid;place-items:center;background:#222f40;border-radius:11px;color:var(--gold);font-size:19px}.visibility{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:5px 8px;border-radius:20px}.card h3{margin:15px 0 7px;overflow-wrap:anywhere}.card p{color:var(--muted);font-size:13px;line-height:1.5;min-height:40px;overflow-wrap:anywhere}.card-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:17px}.small{font-size:11px;color:var(--muted)}.empty{border:1px dashed #344356;border-radius:16px;padding:44px 20px;text-align:center;color:var(--muted);grid-column:1/-1}.empty strong{display:block;color:var(--text);font-size:18px;margin-bottom:8px}
+    .modal-backdrop{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}.modal-backdrop.open{display:flex}.modal{width:min(620px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}.modal h2{margin:0 0 18px}.form-row{display:grid;gap:7px;margin:13px 0}.form-row label{font-size:13px;color:var(--muted)}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;flex-wrap:wrap}
+    .editor{display:none}.editor.open{display:block}.editor-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}.editor-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:12px}.file-list{background:#0e1520;border:1px solid var(--line);border-radius:12px;padding:12px}.file-list button{width:100%;text-align:left;background:transparent;color:var(--muted);padding:9px}.file-list button.active{background:#202c3b;color:var(--text)}.codearea{width:100%;min-height:350px;resize:vertical;background:#0e1520;color:#d8e4f5;border:1px solid var(--line);border-radius:12px;padding:15px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.6;tab-size:2}
+    .notice{padding:12px 14px;border:1px solid var(--line);background:#101824;border-radius:10px;color:var(--muted);font-size:13px;line-height:1.5;margin-bottom:18px}.notice.error{border-color:#713c43;color:#ffb3b3}.notice.success{border-color:#315a48;color:#a9e4bd}
+    .auth{max-width:420px;margin:36px auto}.auth h2{margin-top:0}.hidden{display:none!important}
+    footer{text-align:center;color:#64748a;font-size:12px;padding:30px 20px;border-top:1px solid var(--line)}
+    @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{align-items:flex-start;flex-direction:column}.editor-layout{grid-template-columns:1fr}.file-list{display:flex;overflow:auto}.file-list button{width:auto;white-space:nowrap}}
+    @media(max-width:520px){header{height:62px;padding:0 14px}.brand{font-size:17px}.user-label{display:none}main{padding:27px 14px 50px}.grid{grid-template-columns:1fr}.toolbar{align-items:stretch}.toolbar button{white-space:nowrap}.hero h1{font-size:34px}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="brand-mark">&lt;/&gt;</span> CODEXIA</div>
+  <div class="header-actions"><span class="user-label" id="userLabel">Non connecté</span><button class="secondary" id="authButton">Connexion</button></div>
+</header>
+<main>
+  <section id="dashboard">
+    <div class="hero"><div><div class="eyebrow">BUILD · SAVE · SHARE</div><h1>Ton code. Tes projets.</h1><p>Crée, enregistre et partage tes projets informatiques.</p></div><button class="primary" id="newProjectButton">＋ Nouveau projet</button></div>
+    <div id="notice" class="notice">Connecte Supabase pour activer les comptes et la sauvegarde en ligne. Consulte le fichier README.</div>
+    <div class="tabs"><button class="tab active" data-tab="mine">Mes projets</button><button class="tab" data-tab="public">Explorer</button></div>
+    <div class="toolbar"><input class="field search" id="search" placeholder="Rechercher un projet…"><button class="secondary" id="refreshButton">Actualiser</button></div>
+    <div class="grid" id="projectGrid"><div class="empty"><strong>Bienvenue sur CODEXIA</strong>Configure Supabase puis crée ton premier projet.</div></div>
+  </section>
+  <section class="editor" id="editor">
+    <div class="editor-head"><div><div class="eyebrow">ÉDITEUR DE PROJET</div><h2 id="editorTitle">Projet</h2></div><div class="header-actions"><button class="secondary" id="backButton">← Retour</button><button class="primary" id="saveButton">Enregistrer</button></div></div>
+    <div class="notice" id="editorNotice">Les modifications sont enregistrées dans la base Supabase lorsque tu appuies sur Enregistrer.</div>
+    <div class="editor-layout"><div class="file-list" id="fileList"></div><textarea class="codearea" id="codeEditor" spellcheck="false"></textarea></div>
+    <div class="modal-actions"><button class="secondary" id="downloadButton">Télécharger JSON</button><button class="secondary" id="shareButton">Copier le lien</button></div>
+  </section>
+  <section class="auth hidden" id="authPanel"><div class="card"><h2 id="authTitle">Connexion</h2><div class="notice">Crée un compte ou connecte-toi pour gérer tes projets.</div><div class="form-row"><label for="email">Adresse e-mail</label><input class="field" id="email" type="email" autocomplete="email" placeholder="toi@email.com"></div><div class="form-row"><label for="password">Mot de passe</label><input class="field" id="password" type="password" autocomplete="current-password" placeholder="6 caractères minimum"></div><div id="authMessage" class="small"></div><div class="modal-actions"><button class="secondary" id="toggleAuth">Créer un compte</button><button class="primary" id="submitAuth">Connexion</button></div></div></section>
+</main>
+<div class="modal-backdrop" id="projectModal"><div class="modal"><h2>Nouveau projet</h2><div class="form-row"><label for="projectName">Nom du projet</label><input class="field" id="projectName" maxlength="80" placeholder="Mon application"></div><div class="form-row"><label for="projectDescription">Description</label><textarea class="field" id="projectDescription" rows="3" maxlength="500" placeholder="À quoi sert ce projet ?"></textarea></div><div class="form-row"><label for="projectVisibility">Visibilité</label><select class="field" id="projectVisibility"><option value="private">Privé — visible uniquement par toi</option><option value="public">Public — visible par tous</option></select></div><div class="modal-actions"><button class="secondary" id="cancelProject">Annuler</button><button class="primary" id="createProject">Créer le projet</button></div></div></div>
+<footer>CODEXIA · Une plateforme pour construire tes idées.</footer>
+<script>
+/* CONFIGURATION: remplis ces deux valeurs avec les clés de ton projet Supabase. */
+const SUPABASE_URL = "COLLE_ICI_TON_URL_SUPABASE";
+const SUPABASE_ANON_KEY = "COLLE_ICI_TA_CLE_ANON_SUPABASE";
+let db = null, user = null, activeTab = "mine", projects = [], currentProject = null, currentFile = "index.html", authMode = "login";
+const $ = id => document.getElementById(id);
+const configured = () => SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 20 && !SUPABASE_ANON_KEY.includes("COLLE_ICI");
+function notify(message, type="") { $("notice").textContent=message; $("notice").className="notice "+type; }
+function editorNotify(message,type=""){$("editorNotice").textContent=message;$("editorNotice").className="notice "+type;}
+function esc(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function openAuth(){ $("authPanel").classList.remove("hidden"); $("dashboard").classList.add("hidden"); $("editor").classList.remove("open"); }
+function showDashboard(){ $("authPanel").classList.add("hidden"); $("dashboard").classList.remove("hidden"); $("editor").classList.remove("open"); }
+async function init(){
+  if(!configured()){notify("Étape de configuration : ajoute l’URL et la clé anon de Supabase dans public/index.html, puis recharge le site.","");renderProjects();return;}
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  const {data:{session}}=await db.auth.getSession(); user=session?.user||null; updateUser();
+  db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;updateUser();loadProjects();});
+  await loadProjects();
+}
+function updateUser(){$("userLabel").textContent=user?(user.email||"Connecté"):"Non connecté";$("authButton").textContent=user?"Déconnexion":"Connexion";}
+async function loadProjects(){
+  if(!db){renderProjects();return;}
+  let query=db.from("projects").select("*").order("created_at",{ascending:false});
+  if(activeTab==="mine"){if(!user){projects=[];renderProjects();return;}query=query.eq("owner_id",user.id);}
+  else query=query.eq("visibility","public");
+  const {data,error}=await query;
+  if(error){notify("Erreur de chargement : "+error.message,"error");projects=[];}else{projects=data||[];notify(user?"Connecté — tes projets sont synchronisés.":"Explore les projets publics. Connecte-toi pour créer et sauvegarder.","success");}
+  renderProjects();
+}
+function renderProjects(){
+  const q=$("search").value.trim().toLowerCase();
+  const list=projects.filter(p=>(p.title+" "+(p.description||"")).toLowerCase().includes(q));
+  $("projectGrid").innerHTML=list.length?list.map(p=>`<article class="card"><div class="card-top"><div class="folder-icon">▱</div><span class="visibility">${p.visibility==="public"?"Public":"Privé"}</span></div><h3>${esc(p.title)}</h3><p>${esc(p.description||"Aucun descriptif.")}</p><div class="card-foot"><span class="small">${new Date(p.created_at).toLocaleDateString("fr-FR")}</span><button class="secondary" data-open="${p.id}">Ouvrir</button></div></article>`).join(""):`<div class="empty"><strong>${activeTab==="mine"?"Aucun projet pour le moment":"Aucun projet public"}</strong>${activeTab==="mine"?"Crée ton premier projet pour commencer.":"Les projets publics apparaîtront ici."}</div>`;
+  $("projectGrid").querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>openProject(b.dataset.open)));
+}
+function defaultFiles(){return {"index.html":"<!doctype html>\\n<html lang=\\"fr\\">\\n<head>\\n  <meta charset=\\"utf-8\\">\\n  <title>Mon projet</title>\\n</head>\\n<body>\\n  <h1>Bonjour CODEXIA !</h1>\\n</body>\\n</html>\\n","README.md":"# Mon projet\\n\\nCréé avec CODEXIA.\\n"};}
+function setTab(tab){activeTab=tab;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));loadProjects();}
+async function createProject(){
+  if(!user){openAuth();$("authMessage").textContent="Connecte-toi ou crée un compte pour enregistrer ton projet.";return;}
+  const title=$("projectName").value.trim();if(!title){$("projectName").focus();return;}
+  const payload={owner_id:user.id,title,description:$("projectDescription").value.trim(),visibility:$("projectVisibility").value,files:defaultFiles()};
+  const {data,error}=await db.from("projects").insert(payload).select().single();
+  if(error){notify("Impossible de créer le projet : "+error.message,"error");return;}
+  $("projectModal").classList.remove("open");$("projectName").value="";$("projectDescription").value="";
+  await loadProjects();openProject(data.id);
+}
+async function openProject(id){
+  const p=projects.find(x=>x.id===id);if(!p)return;
+  currentProject=structuredClone(p);currentFile=Object.keys(currentProject.files||defaultFiles())[0]||"index.html";
+  $("dashboard").classList.add("hidden");$("editor").classList.add("open");$("editorTitle").textContent=currentProject.title;renderFiles();showFile();
+}
+function renderFiles(){$("fileList").innerHTML=Object.keys(currentProject.files||{}).map(f=>`<button class="${f===currentFile?"active":""}" data-file="${esc(f)}">${esc(f)}</button>`).join("");$("fileList").querySelectorAll("[data-file]").forEach(b=>b.addEventListener("click",()=>{saveCurrentFile();currentFile=b.dataset.file;renderFiles();showFile();}));}
+function saveCurrentFile(){if(currentProject.files)currentProject.files[currentFile]=$("codeEditor").value;}
+function showFile(){$("codeEditor").value=currentProject.files?.[currentFile]||"";}
+async function saveProject(){
+  if(!user||!currentProject)return;saveCurrentFile();
+  const {error}=await db.from("projects").update({files:currentProject.files,title:currentProject.title,description:currentProject.description,visibility:currentProject.visibility,updated_at:new Date().toISOString()}).eq("id",currentProject.id).eq("owner_id",user.id);
+  if(error){editorNotify("Sauvegarde échouée : "+error.message,"error");return;}
+  editorNotify("Projet enregistré avec succès.","success");await loadProjects();
+}
+function downloadProject(){saveCurrentFile();const blob=new Blob([JSON.stringify(currentProject,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=(currentProject.title||"projet").replace(/[^a-z0-9-_]/gi,"-")+".json";a.click();URL.revokeObjectURL(url);}
+async function shareProject(){if(currentProject.visibility!=="public"){editorNotify("Ce projet est privé. Change sa visibilité en public dans les paramètres du projet (fonction à venir).","");return;}const url=location.origin+location.pathname+"?project="+currentProject.id;try{await navigator.clipboard.writeText(url);editorNotify("Lien public copié : "+url,"success");}catch{editorNotify("Lien public : "+url,"success");}}
+$("authButton").addEventListener("click",async()=>{if(user&&db){await db.auth.signOut();return;}authMode="login";$("authTitle").textContent="Connexion";$("submitAuth").textContent="Connexion";$("toggleAuth").textContent="Créer un compte";openAuth();});
+$("toggleAuth").addEventListener("click",()=>{authMode=authMode==="login"?"signup":"login";$("authTitle").textContent=authMode==="login"?"Connexion":"Créer un compte";$("submitAuth").textContent=authMode==="login"?"Connexion":"Créer mon compte";$("toggleAuth").textContent=authMode==="login"?"Créer un compte":"J’ai déjà un compte";});
+$("submitAuth").addEventListener("click",async()=>{if(!db){$("authMessage").textContent="Configure Supabase avant de te connecter.";return;}const email=$("email").value.trim(),password=$("password").value;if(!email||password.length<6){$("authMessage").textContent="Saisis un e-mail et un mot de passe de 6 caractères minimum.";return;}const result=authMode==="login"?await db.auth.signInWithPassword({email,password}):await db.auth.signUp({email,password});$("authMessage").textContent=result.error?result.error.message:(authMode==="signup"?"Compte créé. Vérifie ton e-mail si la confirmation est activée.":"Connexion réussie.");});
+$("newProjectButton").addEventListener("click",()=>{$("projectModal").classList.add("open");});
+$("cancelProject").addEventListener("click",()=>$("projectModal").classList.remove("open"));
+$("createProject").addEventListener("click",createProject);
+$("refreshButton").addEventListener("click",loadProjects);$("search").addEventListener("input",renderProjects);
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
+$("backButton").addEventListener("click",()=>{showDashboard();loadProjects();});
+$("saveButton").addEventListener("click",saveProject);$("downloadButton").addEventListener("click",downloadProject);$("shareButton").addEventListener("click",shareProject);
+init();
+</script>
+</body>
+</html>
